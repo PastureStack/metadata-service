@@ -1,6 +1,6 @@
 # Metadata Service
 
-Linux runtime **`v0.10.8`** uses Go 1.27.4, Ubuntu 26.04 APT 3.2.1ubuntu0.1 and glibc 2.43-2ubuntu2.7. See the [release and SBOM](https://github.com/PastureStack/metadata-service/releases/tag/v0.10.8).
+Linux runtime **`v0.10.9`** uses Go 1.27.4, Ubuntu 26.04 APT 3.2.1ubuntu0.1 and glibc 2.43-2ubuntu2.7. See the [release and SBOM](https://github.com/PastureStack/metadata-service/releases/tag/v0.10.9).
 
 The image retains bundle manifests, source inputs and installation receipts under `/usr/share/pasturestack/security/ubuntu-backports/`.
 
@@ -25,7 +25,7 @@ See [COMPATIBILITY.md](COMPATIBILITY.md) before changing paths, answer shapes, e
 ```bash
 docker run --rm -p 8080:80 \
   --mount type=bind,src="$PWD/example/answers.json",dst=/var/lib/pasturestack-metadata/answers.json,readonly \
-  ghcr.io/pasturestack/metadata-service:v0.10.8 \
+  ghcr.io/pasturestack/metadata-service:v0.10.9 \
   metadata-service --answers /var/lib/pasturestack-metadata/answers.json
 ```
 
@@ -81,3 +81,7 @@ Do not expose the loopback reload listener, enable forwarded-address trust witho
 The inherited project remains licensed under the terms in [LICENSE](LICENSE). PastureStack does not claim authorship of inherited work. Source provenance is recorded in [ORIGIN.md](ORIGIN.md), and bundled dependency notices are in [THIRD_PARTY_NOTICES.md](THIRD_PARTY_NOTICES.md) and `LICENSES/`.
 
 Security micro-updates are constrained by `security/ubuntu-security-packages.lock` to the signed Ubuntu 26.04 snapshot of 2026-10-23; the general package snapshot remains unchanged. Builds record the resulting package versions in `/usr/share/pasturestack/ubuntu-security-packages.tsv`. Low/medium findings without an official Ubuntu fix remain recorded by exact package version and PURL in `.github/runtime-unfixed.json`; fixed, high, critical, unknown, and unregistered findings still block publication.
+
+The runtime consumes Ubuntu 26.04 signed Kerberos security packages
+`1.22.1-2ubuntu4.3` (USN-9202-1). Only installed packages are upgraded;
+service arguments, network ownership and persistent data contracts are unchanged.

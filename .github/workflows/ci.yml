@@ -50,7 +50,7 @@ jobs:
           set -euo pipefail
           test "$GITHUB_REF" = refs/heads/main
           [[ "$RELEASE_TAG" =~ ^v[0-9]+\.[0-9]+\.[0-9]+$ ]]
-          test "$RELEASE_TAG" = 'v0.10.8'
+          test "$RELEASE_TAG" = 'v0.10.9'
           test -z "$(git status --porcelain)"
           test "$(git rev-parse HEAD)" = "$GITHUB_SHA"
           test "$(gh api "repos/$GITHUB_REPOSITORY/git/ref/heads/main" --jq .object.sha)" = "$GITHUB_SHA"
@@ -80,7 +80,7 @@ jobs:
       - name: Build supported executables
         env:
           CROSS: "1"
-          VERSION_OVERRIDE: "0.10.8"
+          VERSION_OVERRIDE: "0.10.9"
         run: bash ./scripts/build
 
       - name: Verify builder and runtime security inputs
@@ -99,23 +99,23 @@ jobs:
           trap cleanup EXIT
           install -m 0644 package/Dockerfile "$context/Dockerfile"
           mkdir -p "$context/security"
-          install -m 0644 security/install-ubuntu-security-updates.sh security/ubuntu-security-packages.lock "$context/security/"
+          install -m 0644 security/install-ubuntu-security-updates.sh security/ubuntu-security-packages.lock security/ubuntu-20261128-security.lock "$context/security/"
           install -m 0755 bin/linux/amd64/metadata-service "$context/metadata-service"
           install -m 0755 package/start.sh package/platform-entrypoint.sh package/update-platform-ca "$context/"
           mkdir -p "$context/licenses/third-party"
           install -m 0644 LICENSE COMPATIBILITY.md ORIGIN.md SECURITY.md THIRD_PARTY_NOTICES.md "$context/licenses/"
           cp -a LICENSES/. "$context/licenses/third-party/"
-          docker build --target qualified_backports --build-arg PASTURESTACK_IMAGE_VERSION=0.10.8 \
+          docker build --target qualified_backports --build-arg PASTURESTACK_IMAGE_VERSION=0.10.9 \
             --build-arg PASTURESTACK_IMAGE_REVISION="$GITHUB_SHA" \
             --build-arg PASTURESTACK_IMAGE_CREATED="$(git show -s --format=%cI HEAD)" \
             -t local/metadata-service:security-backports "$context"
-          docker build --build-arg PASTURESTACK_IMAGE_VERSION=0.10.8 \
+          docker build --build-arg PASTURESTACK_IMAGE_VERSION=0.10.9 \
             --build-arg PASTURESTACK_IMAGE_REVISION="$GITHUB_SHA" \
             --build-arg PASTURESTACK_IMAGE_CREATED="$(git show -s --format=%cI HEAD)" \
             -t local/metadata-service:security "$context"
           mkdir -p evidence
           test "$(docker image inspect --format '{{index .Config.Labels "org.opencontainers.image.revision"}}' local/metadata-service:security)" = "$GITHUB_SHA"
-          test "$(docker image inspect --format '{{index .Config.Labels "org.opencontainers.image.version"}}' local/metadata-service:security)" = '0.10.8'
+          test "$(docker image inspect --format '{{index .Config.Labels "org.opencontainers.image.version"}}' local/metadata-service:security)" = '0.10.9'
           docker image inspect local/metadata-service:security > evidence/image-inspect.json
           docker run --rm --entrypoint dpkg-query local/metadata-service:security -W '-f=${Version}\n' ca-certificates | tee evidence/ca-version.txt
           grep -Fx '20260816ubuntu0.26.04.2' evidence/ca-version.txt
@@ -130,7 +130,7 @@ jobs:
       - name: Scan the tested runtime image
         shell: bash
         env:
-          TRIVY_IMAGE: ghcr.io/aquasecurity/trivy:0.74.0@sha256:62b1e65e8869bc4b4c6aa4fa2b21595256c7c2f6018a9d9ad61caf87187c1969
+          TRIVY_IMAGE: ghcr.io/aquasecurity/trivy:0.76.2@sha256:8f6bb947dbc528902e11f2f5be52f7b519f6a39d5d148f41166f2040499768fb
           TESTED_IMAGE: local/metadata-service:security
         run: |
           set -euo pipefail
