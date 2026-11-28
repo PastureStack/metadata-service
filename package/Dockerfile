@@ -6,6 +6,7 @@ ARG UBUNTU_SNAPSHOT=20260825T000000Z
 
 COPY security/install-ubuntu-security-updates.sh /usr/local/lib/pasturestack/install-ubuntu-security-updates.sh
 COPY security/ubuntu-security-packages.lock /usr/share/pasturestack/ubuntu-security-packages.lock
+COPY security/ubuntu-20261128-security.lock /usr/share/pasturestack/ubuntu-20261128-security.lock
 
 ADD --checksum=sha256:a7e3bf769aec16ba21ca39cba180d6d311dafcbae68346a05f137c5cc26c9ca6 \
     https://security.ubuntu.com/ubuntu/pool/main/c/ca-certificates/ca-certificates_20260816ubuntu0.26.04.2_all.deb \
@@ -39,6 +40,7 @@ RUN set -eux; \
         bash /tmp/ca-certificates.deb iproute2 iptables libcap2-bin util-linux && \
     test "$(dpkg-query -W -f='${Version}' ca-certificates)" = '20260816ubuntu0.26.04.2' && \
     sh /usr/local/lib/pasturestack/install-ubuntu-security-updates.sh /usr/share/pasturestack/ubuntu-security-packages.lock /etc/ssl/certs/ca-certificates.crt && \
+    UBUNTU_SECURITY_ARCHIVE=https://archive.ubuntu.com/ubuntu sh /usr/local/lib/pasturestack/install-ubuntu-security-updates.sh /usr/share/pasturestack/ubuntu-20261128-security.lock /etc/ssl/certs/ca-certificates.crt && \
     sed -n -E '/^(libperl5\.40|perl|perl-base|perl-modules-5\.40)=/s/ubuntu0\.3$/ubuntu0.4/p' /usr/share/pasturestack/ubuntu-security-packages.lock > /tmp/ubuntu-perl-security.lock && \
     UBUNTU_SECURITY_ARCHIVE=https://archive.ubuntu.com/ubuntu sh /usr/local/lib/pasturestack/install-ubuntu-security-updates.sh /tmp/ubuntu-perl-security.lock /etc/ssl/certs/ca-certificates.crt && \
     rm -f /tmp/ubuntu-perl-security.lock && \
